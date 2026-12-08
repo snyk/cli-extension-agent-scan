@@ -5,6 +5,7 @@ import (
 	"crypto/x509"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"log"
 	"net/http"
@@ -14,8 +15,10 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/golang/mock/gomock"
 	"github.com/rs/zerolog"
 	"github.com/snyk/go-application-framework/pkg/configuration"
+	"github.com/snyk/go-application-framework/pkg/mocks"
 	"github.com/snyk/go-application-framework/pkg/networking/certs"
 	gafUtils "github.com/snyk/go-application-framework/pkg/utils"
 	"github.com/snyk/go-httpauth/pkg/httpauth"
@@ -23,6 +26,7 @@ import (
 
 	"github.com/snyk/cli-extension-agent-scan/pkg/agentscan/constants"
 	"github.com/snyk/cli-extension-agent-scan/pkg/agentscan/proxy"
+	"github.com/snyk/cli-extension-agent-scan/pkg/agentscan/proxy/interceptor"
 	"github.com/snyk/cli-extension-agent-scan/pkg/agentscan/utils"
 )
 
@@ -316,4 +320,43 @@ func Test_AddExtraCaCert(t *testing.T) {
 
 	// cleanup
 	os.Remove(file.Name())
+}
+
+func Test_legacyFeatureFlagReplyThroughMitm(t *testing.T) {
+	basecache := "testcache"
+	version := "1.1.1"
+
+	config := setup(t, basecache, version)
+	defer teardown(t, basecache)
+	config.Set(configuration.INSECURE_HTTPS, false)
+
+	ctrl := gomock.NewController(t)
+	invocationCtx := mocks.NewMockInvocationContext(ctrl)
+	ffConfig := mocks.NewMockConfiguration(ctrl)
+	ffConfig.EXPECT().GetBool(interceptor.FeatureFlagShowNpmBuildScope).Return(true).AnyTimes()
+	invocationCtx.EXPECT().GetConfiguration().Return(ffConfig).AnyTimes()
+	invocationCtx.EXPECT().GetEnhancedLogger().Return(&debugLogger).AnyTimes()
+
+	wp, err := proxy.NewWrapperProxy(config, version, &debugLogger, caData)
+	assert.Nil(t, err)
+	wp.RegisterInterceptor(interceptor.NewLegacyFeatureFlagInterceptor(invocationCtx))
+	assert.Nil(t, wp.Start())
+	defer wp.Close()
+
+	client, err := helper_getHttpClient(wp, true)
+	assert.Nil(t, err)
+
+	// The interceptor answers before any upstream call, so the host is never dialed.
+	res, err := client.Get("https://feature-flags.invalid/v1/cli-config/feature-flags/show-npm-scope?org=abc")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer res.Body.Close()
+	body, err := io.ReadAll(res.Body)
+	assert.Nil(t, err)
+
+	assert.Equal(t, http.StatusOK, res.StatusCode)
+	assert.Equal(t, "HTTP/1.1", res.Proto)
+	assert.Equal(t, "application/json", res.Header.Get("Content-Type"))
+	assert.JSONEq(t, `{"ok":true}`, string(body))
 }
