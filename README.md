@@ -2,11 +2,11 @@
   <img src="https://snyk.io/style/asset/logo/snyk-print.svg" />
 </p>
 
-# Snyk MCP Scan CLI Extension
+# Snyk Agent Scan CLI Extension
 
 ## Overview
 
-This module implements the Snyk CLI Extension to scan your MCP tools.
+This module implements the Snyk CLI Extension (`snyk agent-scan`) to scan MCP servers and agent skills.
 
 
 ## Local development
@@ -67,7 +67,7 @@ uses that binary directly and **skips the download, cache, and checksum verifica
 This is for local development only and must never be relied on in production.
 
 ```bash
-export SNYK_AGENT_SCAN_BINARY_PATH="$(pwd)/../../agent-scan/dist/agent-scan"
+export SNYK_AGENT_SCAN_BINARY_PATH="$(pwd)/../agent-scan/dist/agent-scan"
 ```
 
 ### 4. Run
@@ -106,9 +106,9 @@ the terminal:
   --show-analysis-results
 ```
 
-When using `--json` without supplying `--client-id`, also provide `--tenant-id`.
-JSON mode cannot show the interactive tenant picker that is used when several
-tenants are available:
+When using `--json` without supplying `--client-id` or `--no-upload`, also provide
+`--tenant-id` (or set `SNYK_TENANT_ID`), because JSON mode suppresses interactive
+tenant selection:
 
 ```bash
 <Some-path>/cli/binary-releases/snyk-macos-arm64 agent-scan \
