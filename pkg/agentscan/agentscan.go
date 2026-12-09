@@ -287,7 +287,7 @@ func Workflow(ctx workflow.InvocationContext, _ []workflow.Data) ([]workflow.Dat
 	proxyInfo := wrapperProxy.ProxyInfo()
 	logger.Debug().Int("proxyPort", proxyInfo.Port).Msg("Proxy started successfully")
 
-	logger.Debug().Msg("Instantiating agent-scan binary with command: " + strings.Join(filteredArgs, " "))
+	logger.Debug().Msg("Instantiating agent-scan binary with command: " + strings.Join(utils.RedactArgs(filteredArgs), " "))
 	// Run the embedded binary
 	exitCode, err := runner.ExecuteBinary(ctx, filteredArgs, AgentScanBinaryVersion, checksum, proxyInfo)
 	if err != nil {
