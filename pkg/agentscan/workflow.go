@@ -9,13 +9,13 @@ import (
 const (
 	ScanWorkflowIDStr = "agent-scan"
 
-	AgentScanBinaryVersion = "0.6.9"
+	AgentScanBinaryVersion = "0.7.4"
 
-	AgentScanBinaryChecksumLinuxAmd64   = "81197269da1e1a272400e58e417ea5ae55ad7d9c68a6396fb9eb6139bf146d6e"
-	AgentScanBinaryChecksumLinuxArm64   = "5b0d9cb7685fd36c3cb57f8e295afa8b28462ebc0e8e3f468fdf9f6f53c8652e"
-	AgentScanBinaryChecksumMacOSArm64   = "93de410f0e3c19a1fe45dcb1fbc0c20ed570137747c1d594702bad83d7e84658"
-	AgentScanBinaryChecksumMacOSIntel   = "4ba5b303cc623b03f095ea84bbaf79a3a5fc7d8999857fee19076ebd82c61770"
-	AgentScanBinaryChecksumWindowsAmd64 = "5ed48e9b0a29118d439b3d872ae81d7635c6acf99d0ad09c63a4e7beff40eae4"
+	AgentScanBinaryChecksumLinuxAmd64   = "48928eadda397f1843b6258de6830e0950fea3c3d56f84dad797beba2b07e6e7"
+	AgentScanBinaryChecksumLinuxArm64   = "deb5b8b878ee84945388f72c312b25b4eb50f808cb781e64d433f5f1eaac84c4"
+	AgentScanBinaryChecksumMacOSArm64   = "684a924248328657d879e627892f68de7612c5c2752941947aca97e02d090f09"
+	AgentScanBinaryChecksumMacOSIntel   = "022c8a6f9669deec884d39ed287259af0bde5834886a995b0bb0386e61ec2725"
+	AgentScanBinaryChecksumWindowsAmd64 = "9521761c1964a49d17cbe5a8456d490ffa625e8be7114ceee85db06c97b484df"
 )
 
 var (
